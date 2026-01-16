@@ -1,0 +1,34 @@
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix myth: <http://example.org/myth#> .
+@prefix dc: <http://purl.org/dc/elements/1.1/> .
+
+# 단군신화 이야기
+<http://example.org/myth/DangunMyth>
+    rdf:type myth:Myth ;
+    dc:title "단군신화" ;
+    myth:summary "하늘의 신 환웅이 인간 세상으로 내려와 곰과 호랑이에게 100일 동안 마늘과 쑥을 먹으라고 하였다. 곰은 여자가 되고, 환웅과 함께 단군을 낳아 고조선을 세웠다." ;
+    myth:involves <http://example.org/person/Hwanung> ,
+                  <http://example.org/person/Bear> ,
+                  <http://example.org/person/Dangun> .
+
+# 등장인물: 환웅
+<http://example.org/person/Hwanung>
+    rdf:type myth:Deity ;
+    foaf:name "환웅" ;
+    myth:descendedTo "인간 세상" .
+
+# 등장인물: 곰
+<http://example.org/person/Bear>
+    rdf:type myth:Animal ;
+    foaf:name "곰" ;
+    myth:ate "마늘과 쑥" ;
+    myth:enduredDays "100" ;
+    myth:transformedTo "여인" .
+
+# 등장인물: 단군
+<http://example.org/person/Dangun>
+    rdf:type myth:Person ;
+    foaf:name "단군" ;
+    myth:parent <http://example.org/person/Hwanung> , <http://example.org/person/Bear> ;
+    myth:established "고조선" .

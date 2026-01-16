@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>단군신화 인물 관계도</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Gamja+Flower&family=Jua&family=Dongle:wght@300;400;700&display=swap');
+
+        :root {
+            --primary-color: #FFB347;
+            --secondary-color: #AED9E0;
+            --accent-color: #FF6961;
+            --bg-color: #FAF3E0;
+            --card-bg: #FFFFFF;
+            --text-color: #5D4037;
+            --line-color: #aaa;
+        }
+
+        body {
+            font-family: 'Jua', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--accent-color);
+            text-shadow: 2px 2px 0px #FFF;
+            margin-bottom: 10px;
+            z-index: 2;
+        }
+
+        .subtitle {
+            font-family: 'Gamja Flower', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 30px;
+            color: #777;
+            z-index: 2;
+        }
+
+        /* Relationship Map Container */
+        .map-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            height: 600px;
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            border: 5px solid var(--secondary-color);
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+
+        /* SVG Layer */
+        .svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            /* Let clicks pass through to nodes */
+            z-index: 1;
+        }
+
+        /* Nodes */
+        .node {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            /* Circular nodes */
+            width: 120px;
+            height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            border: 4px solid var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 2;
+        }
+
+        .node:hover {
+            transform: scale(1.15) !important;
+            /* Override inline styles for hover */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+            border-color: var(--accent-color);
+            z-index: 10;
+        }
+
+        .node-icon {
+            font-size: 3rem;
+            margin-bottom: 5px;
+        }
+
+        .node-name {
+            font-family: 'Jua', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-color);
+        }
+
+        /* Tooltip/Details Panel */
+        .details-panel {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+            width: 80%;
+            max-width: 600px;
+            display: none;
+            z-index: 20;
+            border: 2px solid var(--primary-color);
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translate(-50%, 20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translate(-50%, 0);
+                opacity: 1;
+            }
+        }
+
+        .details-content h3 {
+            margin: 0 0 10px 0;
+            color: var(--accent-color);
+        }
+
+        .details-content p {
+            margin: 5px 0;
+            font-family: 'Gamja Flower';
+            font-size: 1.3rem;
+        }
+
+        /* Animation for lines */
+        .connection-path {
+            fill: none;
+            stroke: var(--line-color);
+            stroke-width: 3;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            animation: dash 3s linear forwards;
+            stroke-linecap: round;
+        }
+
+        .connection-label {
+            font-family: 'Gamja Flower';
+            font-size: 1.2rem;
+            fill: #777;
+            background: white;
+            /* SVG doesn't support bg directly on text easily without rect */
+            text-shadow: 0 0 5px white;
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        /* Badge inside node */
+        .node-badge {
+            position: absolute;
+            top: -10px;
+            background: var(--accent-color);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+
+        /* --- Chatbot CSS (Preserved) --- */
+        .chat-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background-color: var(--accent-color);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            font-size: 1.5rem;
+            cursor: pointer;
+            z-index: 100;
+            transition: transform 0.3s;
+            border: 3px solid white;
+            font-family: 'Jua', sans-serif;
+            animation: bounceBtn 2s infinite;
+        }
+
+        @keyframes bounceBtn {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .chat-btn:hover {
+            transform: scale(1.1);
+            background-color: #ff8a84;
+        }
+
+        .chat-interface {
+            position: fixed;
+            bottom: 100px;
+            right: 30px;
+            width: 350px;
+            height: 450px;
+            background-color: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            z-index: 99;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(20px);
+            transition: all 0.3s;
+            border: 4px solid var(--secondary-color);
+        }
+
+        .chat-interface.open {
+            opacity: 1;
+            pointer-events: all;
+            transform: translateY(0);
+        }
+
+        .chat-header {
+            background-color: var(--secondary-color);
+            padding: 15px;
+            color: white;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            background-color: #f9f9f9;
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+            padding: 10px 15px;
+            border-radius: 15px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+
+        .message.bot {
+            background-color: white;
+            border: 2px solid #eee;
+            border-top-left-radius: 2px;
+            color: #333;
+            align-self: flex-start;
+        }
+
+        .message.user {
+            background-color: var(--primary-color);
+            color: white;
+            border-top-right-radius: 2px;
+            align-self: flex-end;
+            text-align: right;
+        }
+
+        .chat-input-area {
+            padding: 10px;
+            display: flex;
+            border-top: 1px solid #eee;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            margin-right: 10px;
+            outline: none;
+            font-family: 'Jua';
+        }
+
+        .chat-input-area input:focus {
+            border-color: var(--primary-color);
+        }
+
+        .chat-input-area button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Jua';
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>단군 신화 이야기 구조</h1>
+    <p class="subtitle">인물들을 눌러서 이야기를 확인해봐요!</p>
+
+    <div class="map-container" id="map-container">
+        <svg class="svg-layer" id="svg-layer">
+            <!-- Definitions for markers (arrows) -->
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" fill="#aaa" />
+                </marker>
+            </defs>
+            <!-- Paths will be injected here -->
+        </svg>
+
+        <!-- Nodes will be injected here -->
+
+        <div class="details-panel" id="detail-panel">
+            <div class="details-content" id="detail-content">
+                <!-- Details go here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Chatbot Code -->
+    <div class="chat-btn" onclick="toggleChat()">🤖 질문하기</div>
+    <div class="chat-interface" id="chat-interface">
+        <div class="chat-header">
+            <span>궁금한 점 물어보세요!</span>
+            <button onclick="toggleChat()"
+                style="background:none;border:none;color:white;font-size:1.2rem;cursor:pointer;">✖</button>
+        </div>
+        <div class="chat-messages" id="chat-messages-container">
+            <div class="message bot">안녕! 나는 이야기 로봇이야. 단군 신화에 대해 궁금한 게 있니?</div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="chat-input-field" placeholder="예: 단군은 누구야?">
+            <button onclick="sendMessage()">전송</button>
+        </div>
+    </div>
+
+    <script>
+        // Data
+        const rdfData = {
+            "Hwanung": { id: "Hwanung", name: "환웅", type: "신", icon: "🌥️", desc: "하늘에서 내려온 신.<br>인간 세상을 널리 이롭게 하러 왔어요.", x: 50, y: 15 },
+            "Bear": { id: "Bear", name: "곰 (웅녀)", type: "동물->사람", icon: "🐻", desc: "쑥과 마늘을 먹고 사람이 된 곰.<br>환웅님과 결혼하여 단군을 낳았어요.", x: 25, y: 55 },
+            "Tiger": { id: "Tiger", name: "호랑이", type: "동물", icon: "🐯", desc: "100일을 참지 못하고<br>도망가버린 호랑이!", x: 75, y: 55 },
+            "Dangun": { id: "Dangun", name: "단군", type: "시조", icon: "🤴", desc: "우리나라 최초의 국가<br>고조선을 건국한 시조!", x: 50, y: 85 }
+        };
+
+        const relationships = [
+            { from: "Hwanung", to: "Bear", label: "변신 미션 부여", type: "solid" },
+            { from: "Hwanung", to: "Tiger", label: "", type: "solid" },
+            { from: "Bear", to: "Dangun", label: "엄마", type: "solid" },
+            { from: "Hwanung", to: "Dangun", label: "아빠", type: "dashed" } // Logical connection, direct line might cross Bear
+        ];
+
+        // Setup Map
+        function initMap() {
+            const container = document.getElementById('map-container');
+            const svg = document.getElementById('svg-layer');
+            const w = container.offsetWidth;
+            const h = container.offsetHeight;
+
+            // 1. Draw Nodes
+            Object.values(rdfData).forEach(node => {
+                const el = document.createElement('div');
+                el.className = 'node';
+                // Calculate absolute position based on %
+                const posX = (node.x / 100) * w - 60; // -60 is half of width(120)
+                const posY = (node.y / 100) * h - 60;
+
+                el.style.left = `${(node.x)}%`;
+                el.style.top = `${(node.y)}%`;
+                el.style.transform = 'translate(-50%, -50%)'; // Centering trick
+
+                el.innerHTML = `
+                    <div class="node-badge">${node.type}</div>
+                    <span class="node-icon">${node.icon}</span>
+                    <strong class="node-name">${node.name}</strong>
+                `;
+
+                // Interaction
+                el.onclick = () => showDetails(node);
+
+                container.appendChild(el);
+            });
+
+            // 2. Draw Lines
+            relationships.forEach(rel => {
+                const startNode = rdfData[rel.from];
+                const endNode = rdfData[rel.to];
+
+                if (!startNode || !endNode) return;
+
+                // Coordinates (percent to px)
+                const x1 = (startNode.x / 100) * w;
+                const y1 = (startNode.y / 100) * h;
+                const x2 = (endNode.x / 100) * w;
+                const y2 = (endNode.y / 100) * h;
+
+                // Create Path
+                const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+
+                // Calculate Bezier Curve Control Points for style
+                // Simple version: Straight lines or slightly curved
+                // Let's do straight for clarity with styling
+                // const d = `M ${x1} ${y1} L ${x2} ${y2}`;
+
+                // Nice Curve
+                const midY = (y1 + y2) / 2;
+                const d = `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${midY} ${x2} ${y2}`; // Quadratic curve
+
+                path.setAttribute("d", d);
+                path.setAttribute("class", "connection-path");
+                path.setAttribute("marker-end", "url(#arrowhead)");
+                if (rel.type === 'dashed') path.style.strokeDasharray = "5, 5";
+
+                svg.appendChild(path);
+
+                // Label
+                if (rel.label) {
+                    const text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", (x1 + x2) / 2);
+                    text.setAttribute("y", (y1 + y2) / 2 - 10);
+                    text.setAttribute("text-anchor", "middle");
+                    text.setAttribute("class", "connection-label");
+                    text.textContent = rel.label;
+                    svg.appendChild(text);
+                }
+            });
+        }
+
+        function showDetails(node) {
+            const panel = document.getElementById('detail-panel');
+            const content = document.getElementById('detail-content');
+
+            content.innerHTML = `
+                <h3>${node.icon} ${node.name}</h3>
+                <p>${node.desc}</p>
+            `;
+
+            panel.style.display = 'block';
+
+            // Auto hide after 5 seconds
+            if (window.detailTimer) clearTimeout(window.detailTimer);
+            window.detailTimer = setTimeout(() => {
+                panel.style.display = 'none';
+            }, 5000);
+        }
+
+        window.onload = function () {
+            initMap();
+        };
+
+        window.onresize = function () {
+            // Very simple re-render for responsiveness
+            document.getElementById('svg-layer').innerHTML = `
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" 
+                refX="9" refY="3.5" orient="auto">
+                <polygon points="0 0, 10 3.5, 0 7" fill="#aaa" />
+                </marker>
+            </defs>`;
+            // Remove old nodes to avoid duplicates (naive approach)
+            const container = document.getElementById('map-container');
+            const nodes = container.getElementsByClassName('node');
+            while (nodes[0]) {
+                nodes[0].parentNode.removeChild(nodes[0]);
+            }
+            initMap();
+        }
+
+        // --- Chatbot JS ---
+        const chatMessages = document.getElementById('chat-messages');
+        function toggleChat() {
+            const chatBox = document.getElementById('chat-interface');
+            chatBox.classList.toggle('open');
+            if (chatBox.classList.contains('open')) {
+                setTimeout(() => { document.getElementById('chat-input-field').focus(); }, 100);
+            }
+        }
+        function sendMessage() {
+            const inputEl = document.getElementById('chat-input-field');
+            const text = inputEl.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            inputEl.value = '';
+            setTimeout(() => {
+                const answer = getAnswer(text);
+                addMessage(answer, 'bot');
+            }, 600);
+        }
+        function addMessage(text, sender) {
+            const messagesContainer = document.getElementById('chat-messages-container');
+            const div = document.createElement('div');
+            div.className = `message ${sender}`;
+            div.textContent = text;
+            messagesContainer.appendChild(div);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+        function getAnswer(question) {
+            const q = question.toLowerCase();
+            if (q.includes('단군') && (q.includes('누구') || q.includes('소개') || q.includes('사람'))) {
+                return "단군은 환웅과 곰(웅녀) 사이에서 태어난 분이에용. 나중에 우리 민족 최초의 나라인 '고조선'을 세우셨답니다! 🤴";
+            }
+            if ((q.includes('먹었') || q.includes('음식') || q.includes('식사')) && (q.includes('곰') || q.includes('호랑이'))) {
+                return `이야기 데이터를 보니, 곰은 100일 동안 '마늘과 쑥'을 먹었다고 해요! 호랑이는 참지 못하고 도망갔구요. 🧄🍃`;
+            }
+            if (q.includes('혼인') || q.includes('결혼') || q.includes('부인') || q.includes('아내')) {
+                return "어라? 그 내용은 제가 가진 데이터에 없어요. 📚";
+            }
+            if (q.includes('나라') || (q.includes('단군') && q.includes('세운'))) {
+                return "단군 할아버지가 세운 나라의 이름은 '고조선'이에요! 🇰🇷";
+            }
+            if (q.includes('환웅')) {
+                return "환웅은 하늘에서 인간 세상으로 내려온 신이에요. 곰과 호랑이에게 미션을 주신 분이죠! ☁️";
+            }
+            return "음, 아직 제가 모르는 내용이에요. '단군은 누구야?' 처럼 물어봐 주실래요? 🤔";
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+            const inputEl = document.getElementById('chat-input-field');
+            if (inputEl) {
+                inputEl.addEventListener('keypress', function (e) {
+                    if (e.key === 'Enter') sendMessage();
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>
